@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FX Tracker">
+<title>FX Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d0f14;--bg2:#13161d;--bg3:#1a1e28;--bd:rgba(255,255,255,0.08);--bd2:rgba(255,255,255,0.14);--tx:#e8eaf0;--tx2:#8b90a0;--tx3:#555a6a;--green:#00e5a0;--gd:rgba(0,229,160,0.12);--red:#ff5c6a;--rd:rgba(255,92,106,0.12);--pu:#a78bfa;--pd:rgba(167,139,250,0.12);--mono:'DM Mono',monospace;--sans:'Noto Sans JP',sans-serif}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--tx);font-family:var(--sans);min-height:100dvh;overflow-x:hidden}
+header{background:var(--bg2);border-bottom:1px solid var(--bd);padding:0 16px;display:flex;align-items:center;justify-content:space-between;height:52px;position:sticky;top:0;z-index:100}
+.logo{font-family:var(--mono);font-size:14px;color:var(--green);display:flex;align-items:center;gap:8px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.hbtn{background:none;border:1px solid var(--bd2);border-radius:6px;color:var(--tx2);font-size:12px;padding:5px 10px;cursor:pointer;font-family:var(--sans)}
+nav{background:var(--bg2);border-top:1px solid var(--bd);position:fixed;bottom:0;left:0;right:0;z-index:100;display:flex;height:56px;safe-area-inset-bottom:env(safe-area-inset-bottom)}
+.nv{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;border:none;background:none;color:var(--tx3);font-size:10px;font-family:var(--sans);transition:color .15s}
+.nv.active{color:var(--green)}
+.nv svg{width:20px;height:20px}
+.content{padding:16px 16px 72px}
+.sec{display:none;flex-direction:column;gap:14px}
+.sec.active{display:flex}
+.card{background:var(--bg2);border:1px solid var(--bd);border-radius:10px;padding:16px}
+.ctitle{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--tx3);margin-bottom:12px}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sc{background:var(--bg3);border-radius:8px;padding:12px}
+.sl{font-size:10px;color:var(--tx3);margin-bottom:4px}
+.sv{font-family:var(--mono);font-size:20px;font-weight:500}
+.pos{color:var(--green)}.neg{color:var(--red)}.neu{color:var(--tx)}
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:10px}
+.field label{font-size:12px;color:var(--tx2)}
+.field input,.field select{background:var(--bg3);border:1px solid var(--bd2);border-radius:8px;padding:0 12px;height:42px;font-size:15px;color:var(--tx);font-family:var(--sans);outline:none;width:100%;-webkit-appearance:none}
+.field input:focus,.field select:focus{border-color:var(--green)}
+.field select option{background:var(--bg3)}
+.fg2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fg3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.btn{width:100%;padding:13px;border-radius:8px;font-size:15px;font-weight:500;cursor:pointer;border:none;font-family:var(--sans);margin-bottom:8px}
+.btn-g{background:var(--green);color:#000}
+.btn-gh{background:transparent;border:1px solid var(--bd2);color:var(--tx2)}
+.btn-p{background:var(--pu);color:#000}
+.badge{display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:500}
+.bl{background:var(--gd);color:var(--green)}
+.bs{background:var(--rd);color:var(--red)}
+.bw{background:rgba(0,229,160,.15);color:var(--green)}
+.blo{background:rgba(255,92,106,.15);color:var(--red)}
+.tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:12px;min-width:500px}
+th{text-align:left;padding:8px 10px;font-size:10px;color:var(--tx3);border-bottom:1px solid var(--bd);font-weight:500;letter-spacing:.05em}
+td{padding:9px 10px;border-bottom:1px solid var(--bd);font-family:var(--mono);font-size:12px}
+tr:last-child td{border-bottom:none}
+.frow{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.fb{padding:5px 12px;border-radius:20px;font-size:12px;cursor:pointer;border:1px solid var(--bd2);background:transparent;color:var(--tx2);font-family:var(--sans)}
+.fb.active{background:var(--gd);border-color:rgba(0,229,160,.3);color:var(--green)}
+.rc{background:var(--bg3);border-radius:8px;padding:12px;margin-bottom:10px}
+.rl{font-size:10px;color:var(--tx3);margin-bottom:4px}
+.rv{font-family:var(--mono);font-size:18px;font-weight:500}
+.bar-item{margin-bottom:12px}
+.bt{display:flex;justify-content:space-between;font-size:12px;color:var(--tx2);margin-bottom:5px}
+.bb{background:var(--bg3);border-radius:4px;height:8px}
+.bf{height:8px;border-radius:4px;transition:width .6s}
+.aiout{background:var(--bg3);border-radius:8px;padding:14px;font-size:14px;line-height:1.8;white-space:pre-wrap;margin-top:12px}
+.aitag{display:inline-flex;align-items:center;gap:6px;background:var(--pd);border:1px solid rgba(167,139,250,.25);color:var(--pu);font-size:11px;padding:3px 10px;border-radius:20px;margin-bottom:10px}
+.loader{display:none;align-items:center;gap:8px;padding:12px;color:var(--tx2);font-size:13px}
+.loader.show{display:flex}
+.ldots{display:flex;gap:4px}
+.ld{width:6px;height:6px;border-radius:50%;background:var(--pu);animation:pulse 1.2s infinite}
+.ld:nth-child(2){animation-delay:.2s}.ld:nth-child(3){animation-delay:.4s}
+@keyframes pulse{0%,80%,100%{opacity:.2}40%{opacity:1}}
+.empty{padding:30px;text-align:center;color:var(--tx3);font-size:13px}
+.note{font-size:12px;color:var(--tx3);padding:10px 12px;background:rgba(245,197,66,.08);border:1px solid rgba(245,197,66,.2);border-radius:8px;line-height:1.6}
+.chart-wrap{height:120px;position:relative}
+canvas{width:100%!important;height:120px!important}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><div class="dot"></div>FX TRACKER</div>
+  <button class="hbtn" onclick="exportCSV()">📥 CSV</button>
+</header>
+
+<div class="content">
+  <div class="sec active" id="s0">
+    <div class="card">
+      <div class="ctitle">新規取引を記録</div>
+      <div class="fg2">
+        <div class="field"><label>通貨ペア</label><select id="pair"><option value="AUD/JPY">AUD/JPY 豪ドル円</option><option value="USD/JPY">USD/JPY ドル円</option></select></div>
+        <div class="field"><label>売買</label><select id="dir"><option value="long">ロング（買い）</option><option value="short">ショート（売り）</option></select></div>
+      </div>
+      <div class="fg2">
+        <div class="field"><label>エントリー</label><input type="number" id="entry" placeholder="98.500" step="0.001"></div>
+        <div class="field"><label>決済</label><input type="number" id="exit" placeholder="99.200" step="0.001"></div>
+      </div>
+      <div class="fg3">
+        <div class="field"><label>ロット</label><input type="number" id="lot" value="1" step="0.1"></div>
+        <div class="field"><label>TP(pips)</label><input type="number" id="tp" placeholder="30"></div>
+        <div class="field"><label>SL(pips)</label><input type="number" id="sl" placeholder="20"></div>
+      </div>
+      <div class="fg2">
+        <div class="field"><label>日付</label><input type="date" id="tdate"></div>
+        <div class="field"><label>メモ</label><input type="text" id="memo" placeholder="例: 米指標後"></div>
+      </div>
+      <button class="btn btn-g" onclick="addTrade()">＋ 記録する</button>
+      <button class="btn btn-gh" onclick="loadSample()">サンプルデータを読み込む</button>
+    </div>
+    <div class="note">💾 データはこのブラウザに自動保存されます</div>
+  </div>
+
+  <div class="sec" id="s1">
+    <div class="sgrid">
+      <div class="sc"><div class="sl">合計損益</div><div class="sv neu" id="s-total">¥0</div></div>
+      <div class="sc"><div class="sl">取引回数</div><div class="sv neu" id="s-count">0</div></div>
+      <div class="sc"><div class="sl">勝率</div><div class="sv neu" id="s-wr">—</div></div>
+      <div class="sc"><div class="sl">平均損益</div><div class="sv neu" id="s-avg">¥0</div></div>
+    </div>
+    <div class="card">
+      <div class="ctitle">損益推移</div>
+      <div class="chart-wrap"><canvas id="chart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="ctitle" style="margin-bottom:10px">取引履歴</div>
+      <div class="frow">
+        <button class="fb active" onclick="fp('all',this)">すべて</button>
+        <button class="fb" onclick="fp('AUD/JPY',this)">AUD/JPY</button>
+        <button class="fb" onclick="fp('USD/JPY',this)">USD/JPY</button>
+      </div>
+      <div class="tscroll"><table><thead><tr><th>日付</th><th>ペア</th><th>方向</th><th>損益</th><th>結果</th><th>メモ</th><th></th></tr></thead><tbody id="tbody"></tbody></table></div>
+    </div>
+  </div>
+
+  <div class="sec" id="s2">
+    <div class="sgrid">
+      <div class="rc"><div class="rl">最大DD</div><div class="rv neu" id="r-dd">—</div></div>
+      <div class="rc"><div class="rl">PF</div><div class="rv neu" id="r-pf">—</div></div>
+      <div class="rc"><div class="rl">最大連敗</div><div class="rv neu" id="r-ls">—</div></div>
+      <div class="rc"><div class="rl">期待値</div><div class="rv neu" id="r-ev">—</div></div>
+    </div>
+    <div class="card"><div class="ctitle">ペア別成績</div><div id="pbars"></div></div>
+    <div class="card"><div class="ctitle">L/S 勝率</div><div id="dbars"></div></div>
+  </div>
+
+  <div class="sec" id="s3">
+    <div class="card">
+      <div class="ctitle">AIによる傾向分析</div>
+      <p style="font-size:13px;color:var(--tx2);margin-bottom:14px;line-height:1.7">取引データをもとにClaudeが分析します</p>
+      <button class="btn btn-p" onclick="runAI()">🤖 AI分析を実行</button>
+      <div class="loader" id="ai-loader"><div class="ldots"><div class="ld"></div><div class="ld"></div><div class="ld"></div></div><span>分析中...</span></div>
+      <div id="ai-result"></div>
+    </div>
+  </div>
+</div>
+
+<nav>
+  <button class="nv active" onclick="sw(0,this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+    入力
+  </button>
+  <button class="nv" onclick="sw(1,this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+    損益
+  </button>
+  <button class="nv" onclick="sw(2,this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+    リスク
+  </button>
+  <button class="nv" onclick="sw(3,this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+    AI分析
+  </button>
+</nav>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script>
+let trades=JSON.parse(localStorage.getItem('fx-trades')||'[]'),fv='all',ci=null;
+function save(){localStorage.setItem('fx-trades',JSON.stringify(trades))}
+function pnl(t){return Math.round((t.direction==='long'?t.exit-t.entry:t.entry-t.exit)/0.01*t.lot*100)}
+function sw(i,el){
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nv').forEach(n=>n.classList.remove('active'));
+  document.getElementById('s'+i).classList.add('active');
+  el.classList.add('active');
+  if(i===1||i===2)ui();
+}
+function addTrade(){
+  const e=parseFloat(document.getElementById('entry').value),x=parseFloat(document.getElementById('exit').value);
+  if(!e||!x){alert('エントリーと決済価格を入力してください');return}
+  trades.push({id:Date.now(),pair:document.getElementById('pair').value,direction:document.getElementById('dir').value,entry:e,exit:x,lot:parseFloat(document.getElementById('lot').value)||1,tp:parseFloat(document.getElementById('tp').value)||0,sl:parseFloat(document.getElementById('sl').value)||0,date:document.getElementById('tdate').value||new Date().toISOString().slice(0,10),memo:document.getElementById('memo').value});
+  save();['entry','exit','memo'].forEach(id=>document.getElementById(id).value='');
+  sw(1,document.querySelectorAll('.nv')[1]);
+}
+function del(id){if(!confirm('削除しますか？'))return;trades=trades.filter(t=>t.id!==id);save();ui()}
+function loadSample(){
+  if(trades.length&&!confirm('サンプルデータで上書きしますか？'))return;
+  trades=[{id:1,pair:'AUD/JPY',direction:'long',entry:98.5,exit:99.2,lot:1,tp:30,sl:20,date:'2026-05-01',memo:'トレンドフォロー'},{id:2,pair:'USD/JPY',direction:'long',entry:155.2,exit:155.8,lot:2,tp:40,sl:25,date:'2026-05-03',memo:'米指標後'},{id:3,pair:'AUD/JPY',direction:'short',entry:99.3,exit:99.8,lot:1,tp:30,sl:25,date:'2026-05-07',memo:'レジスタンス反発'},{id:4,pair:'USD/JPY',direction:'short',entry:156.1,exit:155.5,lot:1,tp:50,sl:30,date:'2026-05-09',memo:'日銀介入懸念'},{id:5,pair:'AUD/JPY',direction:'long',entry:98.8,exit:99.4,lot:2,tp:40,sl:20,date:'2026-05-12',memo:'朝のブレイク'},{id:6,pair:'USD/JPY',direction:'long',entry:154.8,exit:154.3,lot:1,tp:35,sl:20,date:'2026-05-14',memo:'逆行'},{id:7,pair:'AUD/JPY',direction:'short',entry:99.6,exit:99.1,lot:1,tp:40,sl:30,date:'2026-05-16',memo:'高値圏'},{id:8,pair:'USD/JPY',direction:'long',entry:155.6,exit:156.2,lot:2,tp:45,sl:25,date:'2026-05-20',memo:'FRB発言後'},{id:9,pair:'AUD/JPY',direction:'long',entry:98.9,exit:98.6,lot:1,tp:30,sl:20,date:'2026-05-22',memo:'損切り'},{id:10,pair:'USD/JPY',direction:'short',entry:156.4,exit:155.7,lot:1,tp:60,sl:35,date:'2026-05-28',memo:'テクニカル'}];
+  save();sw(1,document.querySelectorAll('.nv')[1]);
+}
+function fp(v,btn){fv=v;document.querySelectorAll('.fb').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderTable()}
+function ui(){renderStats();renderTable();renderChart();renderRisk()}
+function renderStats(){
+  const ps=trades.map(pnl),tot=ps.reduce((a,b)=>a+b,0),wins=ps.filter(p=>p>0).length,wr=trades.length?Math.round(wins/trades.length*100):null,avg=trades.length?Math.round(tot/trades.length):0;
+  const s=document.getElementById('s-total');s.textContent=(tot>=0?'+':'')+tot.toLocaleString()+'円';s.className='sv '+(tot>0?'pos':tot<0?'neg':'neu');
+  document.getElementById('s-count').textContent=trades.length+'回';
+  const w=document.getElementById('s-wr');w.textContent=wr!==null?wr+'%':'—';w.className='sv '+(wr!==null?wr>=50?'pos':'neg':'neu');
+  const a=document.getElementById('s-avg');a.textContent=(avg>=0?'+':'')+avg.toLocaleString()+'円';a.className='sv '+(avg>0?'pos':avg<0?'neg':'neu');
+}
+function renderTable(){
+  const f=fv==='all'?trades:trades.filter(t=>t.pair===fv),tb=document.getElementById('tbody');
+  if(!f.length){tb.innerHTML='<tr><td colspan="7" class="empty">データなし</td></tr>';return}
+  tb.innerHTML=[...f].reverse().map(t=>{const p=pnl(t);return`<tr><td>${t.date.slice(5)}</td><td>${t.pair}</td><td><span class="badge ${t.direction==='long'?'bl':'bs'}">${t.direction==='long'?'L':'S'}</span></td><td class="${p>=0?'pos':'neg'}">${p>=0?'+':''}${p.toLocaleString()}</td><td><span class="badge ${p>=0?'bw':'blo'}">${p>=0?'勝':'負'}</span></td><td style="color:var(--tx2);font-family:var(--sans);font-size:11px">${t.memo||'—'}</td><td><button onclick="del(${t.id})" style="background:none;border:none;color:var(--tx3);font-size:13px;cursor:pointer">✕</button></td></tr>`}).join('')
+}
+function renderChart(){
+  const ctx=document.getElementById('chart').getContext('2d');
+  if(ci){ci.destroy();ci=null}
+  if(!trades.length)return;
+  const s=[...trades].sort((a,b)=>a.date.localeCompare(b.date));
+  let c=0;const labels=s.map(t=>t.date.slice(5)),data=s.map(t=>{c+=pnl(t);return c});
+  const col=data[data.length-1]>=0?'#00e5a0':'#ff5c6a';
+  ci=new Chart(ctx,{type:'line',data:{labels,datasets:[{data,borderColor:col,borderWidth:2,fill:true,backgroundColor:data[data.length-1]>=0?'rgba(0,229,160,0.08)':'rgba(255,92,106,0.08)',tension:.4,pointRadius:3,pointBackgroundColor:col}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>(c.raw>=0?'+':'')+Math.round(c.raw).toLocaleString()+'円'}}},scales:{x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#555a6a',font:{size:10}}},y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#555a6a',font:{size:10},callback:v=>(v>=0?'+':'')+Math.round(v).toLocaleString()+'円'}}}}})
+}
+function renderRisk(){
+  if(!trades.length){['r-dd','r-pf','r-ls','r-ev'].forEach(id=>document.getElementById(id).textContent='—');document.getElementById('pbars').innerHTML='';document.getElementById('dbars').innerHTML='';return}
+  const ps=trades.map(pnl);let c=0,pk=0,dd=0;
+  for(const p of ps){c+=p;if(c>pk)pk=c;if(pk-c>dd)dd=pk-c}
+  const g=ps.filter(p=>p>0).reduce((a,b)=>a+b,0),l=Math.abs(ps.filter(p=>p<0).reduce((a,b)=>a+b,0)),pf=l>0?(g/l).toFixed(2):'∞';
+  let ml=0,cl=0;for(const p of ps){if(p<0)cl++;else cl=0;if(cl>ml)ml=cl}
+  const ev=Math.round(ps.reduce((a,b)=>a+b,0)/ps.length);
+  const sr=(id,v,cls)=>{document.getElementById(id).textContent=v;document.getElementById(id).className='rv '+cls};
+  sr('r-dd',dd>0?'-'+dd.toLocaleString()+'円':'0円',dd>0?'neg':'neu');
+  sr('r-pf',pf,parseFloat(pf)>=1?'pos':'neg');
+  sr('r-ls',ml+'連敗',ml>=3?'neg':ml>=2?'neu':'pos');
+  sr('r-ev',(ev>=0?'+':'')+ev.toLocaleString()+'円',ev>=0?'pos':'neg');
+  const pairs=['AUD/JPY','USD/JPY'],ma=Math.max(...pairs.map(p=>{const a=trades.filter(t=>t.pair===p).map(pnl);return Math.abs(a.reduce((a,b)=>a+b,0))}),1);
+  document.getElementById('pbars').innerHTML=pairs.map(p=>{const a=trades.filter(t=>t.pair===p).map(pnl);if(!a.length)return`<p style="color:var(--tx3);font-size:12px;margin-bottom:8px">${p}：データなし</p>`;const tot=a.reduce((a,b)=>a+b,0),wr=Math.round(a.filter(x=>x>0).length/a.length*100),pct=Math.round(Math.abs(tot)/ma*85)+10;return`<div class="bar-item"><div class="bt"><span>${p} ${a.length}回・勝率${wr}%</span><span class="${tot>=0?'pos':'neg'}">${tot>=0?'+':''}${tot.toLocaleString()}円</span></div><div class="bb"><div class="bf" style="width:${pct}%;background:${tot>=0?'#00e5a0':'#ff5c6a'}"></div></div></div>`}).join('');
+  document.getElementById('dbars').innerHTML=['long','short'].map(d=>{const a=trades.filter(t=>t.direction===d).map(pnl);if(!a.length)return`<p style="color:var(--tx3);font-size:12px;margin-bottom:8px">${d==='long'?'ロング':'ショート'}：データなし</p>`;const wr=Math.round(a.filter(x=>x>0).length/a.length*100);return`<div class="bar-item"><div class="bt"><span>${d==='long'?'ロング':'ショート'} ${a.length}回</span><span class="${wr>=50?'pos':'neg'}">${wr}%</span></div><div class="bb"><div class="bf" style="width:${wr}%;background:${wr>=50?'#00e5a0':'#ff5c6a'}"></div></div></div>`}).join('');
+}
+async function runAI(){
+  if(!trades.length){alert('取引を記録してから実行してください');return}
+  document.getElementById('ai-loader').classList.add('show');document.getElementById('ai-result').innerHTML='';
+  const ps=trades.map(pnl),tot=ps.reduce((a,b)=>a+b,0),wr=Math.round(ps.filter(p=>p>0).length/ps.length*100);
+  const at=trades.filter(t=>t.pair==='AUD/JPY'),ut=trades.filter(t=>t.pair==='USD/JPY');
+  const sm=trades.map(t=>`${t.date} ${t.pair} ${t.direction==='long'?'ロング':'ショート'} E:${t.entry} X:${t.exit} P:${pnl(t)}円 ${t.memo||''}`).join('\n');
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:`SBI証券でAUD/JPY・USD/JPYを取引するトレーダーのデータです。\n\n${sm}\n\n合計:${tot.toLocaleString()}円 勝率:${wr}% AUD/JPY:${at.map(pnl).reduce((a,b)=>a+b,0).toLocaleString()}円(${at.length}回) USD/JPY:${ut.map(pnl).reduce((a,b)=>a+b,0).toLocaleString()}円(${ut.length}回)\n\n①得意パターン ②損失パターン ③リスク管理評価 ④改善アドバイス を各2〜3文で日本語分析してください`}]})});
+    const d=await r.json(),text=d.content.map(c=>c.text||'').join('');
+    document.getElementById('ai-result').innerHTML=`<div class="aitag">🤖 AI分析結果</div><div class="aiout">${text}</div>`;
+  }catch(e){document.getElementById('ai-result').innerHTML='<div class="aiout" style="color:var(--tx3)">エラーが発生しました</div>'}
+  document.getElementById('ai-loader').classList.remove('show');
+}
+function exportCSV(){
+  if(!trades.length){alert('データがありません');return}
+  const rows=trades.map(t=>`${t.date},${t.pair},${t.direction==='long'?'ロング':'ショート'},${t.entry},${t.exit},${t.lot},${pnl(t)},${t.memo||''}`);
+  const csv='\uFEFF日付,ペア,方向,エントリー,決済,ロット,損益(円),メモ\n'+rows.join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='fx-'+new Date().toISOString().slice(0,10)+'.csv';a.click();
+}
+document.getElementById('tdate').value=new Date().toISOString().slice(0,10);
+ui();
+</script>
+</body>
+</html>
